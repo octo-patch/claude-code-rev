@@ -35,7 +35,7 @@ describe('MiniMax provider presets', () => {
       authTokenEnv: 'MINIMAX_API_KEY',
       defaultModel: 'MiniMax-M3.1-Flash',
       smallFastModel: 'MiniMax-M3.1-Flash',
-      models: ['MiniMax-M3.1-Flash', 'MiniMax-M3'],
+      models: ['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3'],
       isCustom: false,
     })
   })

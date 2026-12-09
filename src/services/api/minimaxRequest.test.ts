@@ -68,6 +68,7 @@ describe('MiniMax requests at the real client transport boundary', () => {
       expect(getDefaultHaikuModel()).toBe('MiniMax-M3.1-Flash')
       const choices = getModelOptions().map(option => option.value)
       expect(choices).toContain('MiniMax-M3.1-Flash')
+      expect(choices).toContain('MiniMax-M4')
       expect(choices).toContain('MiniMax-M3')
       expect(choices).not.toContain('MiniMax-M2.7')
       const request = await capture({ thinking: { type: 'enabled', budget_tokens: 512 }, service_tier: 'auto' })
@@ -98,6 +99,14 @@ describe('MiniMax requests at the real client transport boundary', () => {
   test.each(['low', 'medium', 'high', 'xhigh', 'max'])('preserves Flash effort %s', async effort => {
     configure('minimax')
     const request = await capture({ thinking: { type: 'disabled' }, output_config: { effort } })
+    expect(request.body.thinking).toEqual({ type: 'adaptive' })
+    expect(request.body.output_config.effort).toBe(effort)
+  })
+
+  test.each(['low', 'medium', 'high', 'xhigh', 'max'])('sends M4 adaptive thinking with %s effort', async effort => {
+    configure('minimax-cn', 'MiniMax-M4')
+    const request = await capture({ thinking: { type: 'disabled' }, output_config: { effort } })
+    expect(request.body.model).toBe('MiniMax-M4')
     expect(request.body.thinking).toEqual({ type: 'adaptive' })
     expect(request.body.output_config.effort).toBe(effort)
   })

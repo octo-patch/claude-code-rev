@@ -526,7 +526,7 @@ export function getModelOptions(fastMode = false): ModelOption[] {
       (provider.id === 'minimax' || provider.id === 'minimax-cn') &&
       typeof opt.value === 'string' &&
       opt.value.startsWith('MiniMax-') &&
-      opt.value !== 'MiniMax-M3.1-Flash' && opt.value !== 'MiniMax-M3'
+      opt.value !== 'MiniMax-M4' && opt.value !== 'MiniMax-M3.1-Flash' && opt.value !== 'MiniMax-M3'
     ) {
       continue
     }
