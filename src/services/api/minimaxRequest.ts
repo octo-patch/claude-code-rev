@@ -1,9 +1,10 @@
+const MINIMAX_API_HOSTS = new Set(['api.minimax.io', 'api.minimaxi.com', 'api.minimax.cn'])
 const ADAPTIVE_MODELS = new Set(['MiniMax-M3.1-Flash', 'MiniMax-M4'])
 const MINIMAX_EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max'])
 
 export function isDirectMiniMaxTextRequest(url: URL, model: unknown): boolean {
   return url.protocol === 'https:' &&
-    ['api.minimax.io', 'api.minimaxi.com'].includes(url.host) &&
+    MINIMAX_API_HOSTS.has(url.host) &&
     ['/anthropic/v1/messages', '/v1/chat/completions'].includes(url.pathname) &&
     (typeof model === 'string' && (ADAPTIVE_MODELS.has(model) || model === 'MiniMax-M3'))
 }
@@ -16,7 +17,7 @@ export function normalizeMiniMaxRequest(
   const url = new URL(input instanceof Request ? input.url : String(input))
   if (
     url.protocol !== 'https:' ||
-    !['api.minimax.io', 'api.minimaxi.com'].includes(url.host) ||
+    !MINIMAX_API_HOSTS.has(url.host) ||
     !['/anthropic/v1/messages', '/v1/chat/completions'].includes(url.pathname) ||
     typeof init?.body !== 'string'
   ) {

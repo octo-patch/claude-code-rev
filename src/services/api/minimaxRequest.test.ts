@@ -185,6 +185,20 @@ describe('MiniMax requests at the real client transport boundary', () => {
     expect(request.body.tools[0].function.name).toBe('fixture')
   })
 
+  test.each([
+    ['anthropic-compatible', 'https://api.minimax.cn/anthropic', '/v1/messages'],
+    ['openai-compatible', 'https://api.minimax.cn/v1', '/chat/completions'],
+  ])('M4 uses adaptive thinking on the documented China %s endpoint', async (type, baseURL, path) => {
+    const provider = type === 'anthropic-compatible' ? 'minimax-cn' : 'custom'
+    configure(provider, 'MiniMax-M4', { [provider]: { type, baseURL, authTokenEnv: 'MINIMAX_API_KEY', defaultModel: 'MiniMax-M4' } })
+    const request = await capture({ output_config: { effort: 'high' }, thinking: { type: 'disabled' } })
+    const url = new URL(request.url)
+    expect(url.origin + url.pathname).toBe(baseURL + path)
+    expect(request.body.model).toBe('MiniMax-M4')
+    expect(request.body.thinking).toEqual({ type: 'adaptive' })
+    expect(type === 'anthropic-compatible' ? request.body.output_config.effort : request.body.reasoning_effort).toBe('high')
+  })
+
   test.each([false, true])('OpenAI reasoning survives response and tool replay (stream=%s)', async stream => {
     configure('custom', undefined, { custom: { type: 'openai-compatible', baseURL: 'https://api.minimax.io/v1', authTokenEnv: 'MINIMAX_API_KEY', defaultModel: 'MiniMax-M3.1-Flash' } })
     let sent: any
